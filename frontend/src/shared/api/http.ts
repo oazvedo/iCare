@@ -59,8 +59,8 @@ http.interceptors.response.use(
   },
 )
 
-export function initializeAuth() {
-  const { useSessionStore } = require('@/entities/user/model/session.store')
+export async function initializeAuth() {
+  const { useSessionStore } = await import('@/entities/user/model/session.store')
   const state = useSessionStore.getState()
   setAuthToken(state.accessToken)
   setRefreshToken(state.refreshToken)
