@@ -7,9 +7,11 @@ import type { Session, User } from './types'
 
 interface SessionState {
   user: User | null
-  token: string | null
+  accessToken: string | null
+  refreshToken: string | null
   isAuthenticated: boolean
   signIn: (session: Session) => void
+  setTokens: (accessToken: string, refreshToken: string) => void
   signOut: () => void
 }
 
@@ -17,23 +19,28 @@ export const useSessionStore = create<SessionState>()(
   persist(
     (set) => ({
       user: null,
-      token: null,
+      accessToken: null,
+      refreshToken: null,
       isAuthenticated: false,
 
-      signIn: ({ user, token }) => {
-        setAuthToken(token)
-        set({ user, token, isAuthenticated: true })
+      signIn: ({ user, accessToken, refreshToken }) => {
+        setAuthToken(accessToken)
+        set({ user, accessToken, refreshToken, isAuthenticated: true })
+      },
+
+      setTokens: (accessToken, refreshToken) => {
+        setAuthToken(accessToken)
+        set({ accessToken, refreshToken })
       },
 
       signOut: () => {
         setAuthToken(null)
-        set({ user: null, token: null, isAuthenticated: false })
+        set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false })
       },
     }),
     {
       name: 'icare:session',
-      // Ao reidratar do storage, o token volta para o cliente HTTP.
-      onRehydrateStorage: () => (state) => setAuthToken(state?.token ?? null),
+      onRehydrateStorage: () => (state) => setAuthToken(state?.accessToken ?? null),
     },
   ),
 )

@@ -13,9 +13,14 @@ export const http = axios.create({
 })
 
 let authToken: string | null = null
+let refreshToken: string | null = null
 
 export function setAuthToken(token: string | null) {
   authToken = token
+}
+
+export function setRefreshToken(token: string | null) {
+  refreshToken = token
 }
 
 http.interceptors.request.use((config) => {
@@ -25,8 +30,41 @@ http.interceptors.request.use((config) => {
 
 http.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(toApiError(error)),
+  async (error) => {
+    const originalRequest = error.config
+
+    if (error.response?.status === 401 && refreshToken && !originalRequest._retried) {
+      originalRequest._retried = true
+
+      try {
+        const { authRepository } = await import('@/entities/user/api/auth.repository')
+        const { useSessionStore } = await import('@/entities/user/model/session.store')
+
+        const session = await authRepository.refresh(refreshToken)
+        const store = useSessionStore.getState()
+        store.setTokens(session.accessToken, session.refreshToken)
+
+        setRefreshToken(session.refreshToken)
+        originalRequest.headers.Authorization = `Bearer ${session.accessToken}`
+
+        return http(originalRequest)
+      } catch {
+        const { useSessionStore } = await import('@/entities/user/model/session.store')
+        useSessionStore.getState().signOut()
+        return Promise.reject(toApiError(error))
+      }
+    }
+
+    return Promise.reject(toApiError(error))
+  },
 )
+
+export function initializeAuth() {
+  const { useSessionStore } = require('@/entities/user/model/session.store')
+  const state = useSessionStore.getState()
+  setAuthToken(state.accessToken)
+  setRefreshToken(state.refreshToken)
+}
 
 export interface ApiError {
   status: number

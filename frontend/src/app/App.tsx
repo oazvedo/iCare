@@ -1,13 +1,15 @@
 import { RouterProvider } from 'react-router-dom'
 
+import { AuthProvider } from './providers/auth-provider'
 import { QueryProvider } from './providers/query-provider'
 import { router } from './router/router'
 
-/** Camada `app` do FSD: só compõe providers globais e entrega o roteador. */
 export function App() {
   return (
     <QueryProvider>
-      <RouterProvider router={router} />
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
     </QueryProvider>
   )
 }

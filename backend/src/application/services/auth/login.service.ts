@@ -22,15 +22,14 @@ export class LoginService implements ILoginService {
   async execute(email: string, password: string): Promise<Session> {
     const user = await this.users.findByEmail(email.trim().toLowerCase())
 
-    // Mesma mensagem para e-mail inexistente e senha errada: distinguir os dois
-    // casos entrega ao atacante quais e-mails estão cadastrados.
     if (!user) throw new UnauthorizedError()
 
     const passwordMatches = await this.hasher.compare(password, user.passwordHash)
     if (!passwordMatches) throw new UnauthorizedError()
 
-    const token = await this.tokens.sign({ sub: user.id, email: user.email })
+    const accessToken = await this.tokens.signAccessToken({ sub: user.id, email: user.email })
+    const refreshToken = await this.tokens.signRefreshToken({ sub: user.id })
 
-    return { user: toPublicUser(user), token }
+    return { user: toPublicUser(user), accessToken, refreshToken }
   }
 }
