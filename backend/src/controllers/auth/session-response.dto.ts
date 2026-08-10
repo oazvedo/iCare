@@ -21,6 +21,9 @@ export class SessionResponseDto implements Session {
   @ApiProperty({ type: UserResponseDto })
   user!: User
 
-  @ApiProperty()
-  token!: string
+  @ApiProperty({ description: 'JWT access token (15m expiration)' })
+  accessToken!: string
+
+  @ApiProperty({ description: 'JWT refresh token (7d expiration)' })
+  refreshToken!: string
 }

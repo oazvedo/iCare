@@ -19,5 +19,6 @@ export interface RegisterPayload {
 
 export interface Session {
   user: User
-  token: string
+  accessToken: string
+  refreshToken: string
 }
