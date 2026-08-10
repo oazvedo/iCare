@@ -12,13 +12,7 @@ import {
 } from '../../../domain/interfaces/orders/order-repository.interface'
 import type { PlaceOrderService as IPlaceOrderService } from '../../interfaces/orders/place-order-service.interface'
 
-/**
- * Service "finalizar pedido".
- *
- * Orquestra, não decide: carrega o catálogo, delega a regra para `buildOrder`,
- * persiste e baixa o estoque. Toda a política de negócio (preço, frete,
- * receita, limites) mora no domínio — aqui só o fluxo.
- */
+// Orquestra, não decide: lógica de negócio é no domínio (buildOrder), fluxo aqui.
 @Injectable()
 export class PlaceOrderService implements IPlaceOrderService {
   constructor(

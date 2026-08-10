@@ -10,12 +10,7 @@ export type MedicineForm = 'comprimido' | 'capsula' | 'frasco' | 'gotas' | 'spra
 
 export type MedicineStripe = 'livre' | 'vermelha' | 'preta'
 
-/**
- * Entidade Medicamento.
- *
- * Espelha exatamente o tipo consumido pelo frontend — este é o contrato da API.
- * Valores monetários em centavos (inteiro), sempre.
- */
+// Valores monetários em centavos (inteiro), sempre.
 export interface Medicine {
   id: string
   name: string

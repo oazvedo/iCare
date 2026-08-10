@@ -10,10 +10,6 @@ interface AddToCartButtonProps {
   block?: boolean
 }
 
-/**
- * Feature: ação do usuário sobre a entidade.
- * Quando o item já está no carrinho, vira um stepper de quantidade.
- */
 export function AddToCartButton({ medicine, size = 'sm', block = true }: AddToCartButtonProps) {
   const add = useCartStore((state) => state.add)
   const setQuantity = useCartStore((state) => state.setQuantity)
