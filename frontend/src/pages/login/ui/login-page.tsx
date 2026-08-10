@@ -29,7 +29,7 @@ export function LoginPage() {
 
       <p className="text-center text-xs text-muted-foreground">
         Ainda não tem conta?{' '}
-        <Link to={paths.login} className="font-semibold text-primary hover:underline">
+        <Link to={paths.signup} className="font-semibold text-primary hover:underline">
           Criar cadastro
         </Link>
       </p>

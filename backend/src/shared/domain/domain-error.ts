@@ -35,3 +35,10 @@ export class UnauthorizedError extends DomainError {
     super(message, 'UNAUTHORIZED')
   }
 }
+
+/** Recurso já existe — vira 409. */
+export class ConflictError extends DomainError {
+  constructor(message: string) {
+    super(message, 'CONFLICT')
+  }
+}

@@ -9,6 +9,7 @@ import type { Response } from 'express'
 
 import {
   BusinessRuleError,
+  ConflictError,
   DomainError,
   NotFoundError,
   UnauthorizedError,
@@ -40,6 +41,7 @@ export class DomainExceptionFilter implements ExceptionFilter<DomainError> {
   private statusFor(exception: DomainError): number {
     if (exception instanceof NotFoundError) return HttpStatus.NOT_FOUND
     if (exception instanceof UnauthorizedError) return HttpStatus.UNAUTHORIZED
+    if (exception instanceof ConflictError) return HttpStatus.CONFLICT
     if (exception instanceof BusinessRuleError) return HttpStatus.UNPROCESSABLE_ENTITY
     return HttpStatus.INTERNAL_SERVER_ERROR
   }

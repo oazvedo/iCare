@@ -12,4 +12,5 @@ export const paths = {
   order: (id = ':id') => `/pedidos/${id}`,
   profile: '/perfil',
   login: '/entrar',
+  signup: '/cadastro',
 } as const

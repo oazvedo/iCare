@@ -12,7 +12,8 @@ export interface UserWithCredentials extends User {
 
 export interface Session {
   user: User
-  token: string
+  accessToken: string
+  refreshToken: string
 }
 
 /** Remove o hash antes de qualquer coisa cruzar a fronteira da aplicação. */
