@@ -10,6 +10,13 @@ export interface Credentials {
   password: string
 }
 
+export interface RegisterPayload {
+  name: string
+  email: string
+  password: string
+  confirmPassword: string
+}
+
 export interface Session {
   user: User
   token: string

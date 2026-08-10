@@ -3,7 +3,7 @@ import { delay } from '@/shared/lib/utils'
 import { http } from '@/shared/api/http'
 
 import type { AuthRepository } from '../model/ports'
-import type { Credentials, Session } from '../model/types'
+import type { Credentials, RegisterPayload, Session } from '../model/types'
 
 /**
  * Adaptador mock: aceita qualquer e-mail válido com senha de 6+ caracteres.
@@ -22,6 +22,17 @@ const mockRepository: AuthRepository = {
       },
     }
   },
+  async signUp({ name, email }: RegisterPayload) {
+    await delay(700)
+    return {
+      token: `mock-token-${crypto.randomUUID()}`,
+      user: {
+        id: `user-mock-${crypto.randomUUID()}`,
+        name,
+        email,
+      },
+    }
+  },
   async signOut() {
     await delay(150)
   },
@@ -30,6 +41,10 @@ const mockRepository: AuthRepository = {
 const httpRepository: AuthRepository = {
   async signIn(credentials) {
     const { data } = await http.post<Session>('/auth/login', credentials)
+    return data
+  },
+  async signUp(payload) {
+    const { data } = await http.post<Session>('/auth/register', payload)
     return data
   },
   async signOut() {

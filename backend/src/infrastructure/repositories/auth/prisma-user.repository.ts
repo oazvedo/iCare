@@ -33,4 +33,21 @@ export class PrismaUserRepository implements UserRepository {
       phone: row.phone ?? undefined,
     }
   }
+
+  async create(data: { name: string; email: string; passwordHash: string }): Promise<User> {
+    const row = await this.prisma.user.create({
+      data: {
+        name: data.name,
+        email: data.email.toLowerCase(),
+        passwordHash: data.passwordHash,
+      },
+    })
+
+    return {
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      phone: row.phone ?? undefined,
+    }
+  }
 }
