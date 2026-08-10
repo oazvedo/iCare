@@ -1,0 +1,26 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
+
+import type { Session, User } from '../../domain/entities/auth/user'
+
+export class UserResponseDto implements User {
+  @ApiProperty()
+  id!: string
+
+  @ApiProperty()
+  name!: string
+
+  @ApiProperty()
+  email!: string
+
+  @ApiPropertyOptional()
+  phone?: string
+}
+
+/** Espelha `Session` só para gerar o schema no Swagger — nunca instanciado. */
+export class SessionResponseDto implements Session {
+  @ApiProperty({ type: UserResponseDto })
+  user!: User
+
+  @ApiProperty()
+  token!: string
+}
