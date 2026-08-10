@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: icare-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: icare
+      POSTGRES_PASSWORD: icare
+      POSTGRES_DB: icare
+    ports:
+      - '5432:5432'
+    volumes:
+      - icare-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U icare -d icare']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  icare-db-data:

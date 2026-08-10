@@ -1,0 +1,146 @@
+// Modelo de PERSISTÊNCIA — não é o modelo de domínio.
+// Os enums aqui usam identificadores válidos do Prisma; a tradução para os
+// valores da API ("dor-e-febre", "a-caminho") acontece nos mappers da camada
+// de infraestrutura. Domínio e banco evoluem sem se amarrar um ao outro.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MedicineCategory {
+  DOR_E_FEBRE
+  GRIPE_E_RESFRIADO
+  VITAMINAS
+  DERMOCOSMETICOS
+  INFANTIL
+  CUIDADOS_DIARIOS
+}
+
+enum MedicineForm {
+  COMPRIMIDO
+  CAPSULA
+  FRASCO
+  GOTAS
+  SPRAY
+  BISNAGA
+}
+
+enum MedicineStripe {
+  LIVRE
+  VERMELHA
+  PRETA
+}
+
+enum OrderStatus {
+  PENDENTE
+  CONFIRMADO
+  SEPARANDO
+  A_CAMINHO
+  ENTREGUE
+  CANCELADO
+}
+
+enum PaymentMethod {
+  PIX
+  CREDITO
+  DEBITO
+  DINHEIRO
+}
+
+model Medicine {
+  id                   String           @id @default(uuid())
+  name                 String
+  substance            String
+  brand                String
+  presentation         String
+  dosage               String
+  form                 MedicineForm
+  unitCount            Int
+  category             MedicineCategory
+  // Dinheiro sempre em centavos (inteiro). Nunca float.
+  priceCents           Int
+  compareAtPriceCents  Int?
+  requiresPrescription Boolean          @default(false)
+  stripe               MedicineStripe   @default(LIVRE)
+  stock                Int              @default(0)
+  rating               Float            @default(0)
+  reviewCount          Int              @default(0)
+  soldCount            Int              @default(0)
+  imageUrl             String?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  orderItems OrderItem[]
+
+  @@index([category])
+  @@map("medicines")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  createdAt    DateTime @default(now())
+
+  orders Order[]
+
+  @@map("users")
+}
+
+model Order {
+  id     String      @id @default(uuid())
+  code   String      @unique
+  status OrderStatus @default(CONFIRMADO)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  subtotalCents    Int
+  deliveryFeeCents Int
+  totalCents       Int
+  paymentMethod    PaymentMethod
+  etaMinutes       Int           @default(45)
+
+  // Endereço embutido: pertence ao pedido e é imutável depois de criado —
+  // mudar o cadastro do usuário não pode reescrever a entrega de um pedido antigo.
+  zipCode    String
+  street     String
+  number     String
+  complement String?
+  district   String
+  city       String
+  state      String
+
+  prescriptionFileName String?
+  createdAt            DateTime @default(now())
+
+  items OrderItem[]
+
+  @@index([userId, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id      String @id @default(uuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  medicineId String
+  medicine   Medicine @relation(fields: [medicineId], references: [id])
+
+  // Nome e preço são copiados no momento da compra: o histórico do pedido não
+  // pode mudar porque o produto foi renomeado ou teve reajuste depois.
+  name           String
+  quantity       Int
+  unitPriceCents Int
+
+  @@index([orderId])
+  @@map("order_items")
+}
