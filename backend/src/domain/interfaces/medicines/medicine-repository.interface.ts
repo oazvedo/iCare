@@ -1,3 +1,4 @@
+import { CreateMedicineDto } from '../../../application/dtos/medicine/create-medicine-dto'
 import type { Medicine, MedicineFilters } from '../../entities/medicines/medicine'
 
 /**
@@ -10,6 +11,7 @@ import type { Medicine, MedicineFilters } from '../../entities/medicines/medicin
 export interface MedicineRepository {
   findMany(filters: MedicineFilters): Promise<Medicine[]>
   findById(id: string): Promise<Medicine | null>
+  create(dto: CreateMedicineDto): Promise<Medicine>
   /** Carrega vários de uma vez — evita N+1 ao montar um pedido. */
   findByIds(ids: string[]): Promise<Medicine[]>
   /** Baixa de estoque na confirmação do pedido. */

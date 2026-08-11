@@ -1,5 +1,5 @@
-import { Controller, Get, Inject, Param, Query } from '@nestjs/common'
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
+import { Controller, Get, Post, Inject, Param, Query, Body } from '@nestjs/common'
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
 
 import {
   GET_MEDICINE_SERVICE,
@@ -9,7 +9,12 @@ import {
   LIST_MEDICINES_SERVICE,
   type ListMedicinesService,
 } from '../../application/interfaces/medicines/list-medicines-service.interface'
+import {
+  CREATE_MEDICINE_SERVICE,
+  type CreateMedicineService,
+} from '../../application/interfaces/medicines/create-medicine-service.interface'
 import type { Medicine } from '../../domain/entities/medicines/medicine'
+import type { CreateMedicineDto } from '../../application/dtos/medicine/create-medicine-dto'
 import { ListMedicinesQuery } from './list-medicines.query'
 import { MedicineResponseDto } from './medicine-response.dto'
 
@@ -24,6 +29,7 @@ export class MedicinesController {
   constructor(
     @Inject(LIST_MEDICINES_SERVICE) private readonly listMedicines: ListMedicinesService,
     @Inject(GET_MEDICINE_SERVICE) private readonly getMedicine: GetMedicineService,
+    @Inject(CREATE_MEDICINE_SERVICE) private readonly createMedicine: CreateMedicineService,
   ) {}
 
   @Get()
@@ -38,5 +44,12 @@ export class MedicinesController {
   @ApiOkResponse({ type: MedicineResponseDto })
   getById(@Param('id') id: string): Promise<Medicine> {
     return this.getMedicine.execute(id)
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Cria um novo medicamento' })
+  @ApiCreatedResponse({ type: MedicineResponseDto })
+  create(@Body() dto: CreateMedicineDto): Promise<Medicine> {
+    return this.createMedicine.execute(dto)
   }
 }
