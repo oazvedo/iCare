@@ -1,5 +1,5 @@
-import { Controller, Get, Inject, Param, Query } from '@nestjs/common'
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
+import { Controller, Get, Post, Inject, Param, Query, Body, Put } from '@nestjs/common'
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
 
 import {
   GET_MEDICINE_SERVICE,
@@ -9,21 +9,29 @@ import {
   LIST_MEDICINES_SERVICE,
   type ListMedicinesService,
 } from '../../application/interfaces/medicines/list-medicines-service.interface'
+import {
+  CREATE_MEDICINE_SERVICE,
+  type CreateMedicineService,
+} from '../../application/interfaces/medicines/create-medicine-service.interface'
+import {
+  UPDATE_MEDICINE_SERVICE,
+  type UpdateMedicineService,
+} from '../../application/interfaces/medicines/update-medicine-service.interface'
 import type { Medicine } from '../../domain/entities/medicines/medicine'
+import type { CreateMedicineDto } from '../../application/dtos/medicine/create-medicine-dto'
+import type { UpdateMedicineDto } from '../../application/dtos/medicine/update-medicine-dto'
 import { ListMedicinesQuery } from './list-medicines.query'
 import { MedicineResponseDto } from './medicine-response.dto'
 
-/**
- * Camada de API: traduz HTTP em chamada de service e devolve o resultado.
- * Nenhuma regra de negócio mora aqui — se aparecer um `if` de negócio neste
- * arquivo, ele está no lugar errado.
- */
+
 @ApiTags('medicines')
 @Controller('medicines')
 export class MedicinesController {
   constructor(
     @Inject(LIST_MEDICINES_SERVICE) private readonly listMedicines: ListMedicinesService,
     @Inject(GET_MEDICINE_SERVICE) private readonly getMedicine: GetMedicineService,
+    @Inject(CREATE_MEDICINE_SERVICE) private readonly createMedicine: CreateMedicineService,
+    @Inject(UPDATE_MEDICINE_SERVICE) private readonly updateMedicine: UpdateMedicineService,
   ) {}
 
   @Get()
@@ -38,5 +46,19 @@ export class MedicinesController {
   @ApiOkResponse({ type: MedicineResponseDto })
   getById(@Param('id') id: string): Promise<Medicine> {
     return this.getMedicine.execute(id)
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Cria um novo medicamento' })
+  @ApiCreatedResponse({ type: MedicineResponseDto })
+  create(@Body() dto: CreateMedicineDto): Promise<Medicine> {
+    return this.createMedicine.execute(dto)
+  }
+
+  @Put(':id')
+  @ApiOperation({ summary: 'Atualiza um medicamento existente' })
+  @ApiOkResponse({ type: MedicineResponseDto })
+  update(@Param('id') id: string, @Body() dto: UpdateMedicineDto): Promise<Medicine> {
+    return this.updateMedicine.execute(id, dto)
   }
 }

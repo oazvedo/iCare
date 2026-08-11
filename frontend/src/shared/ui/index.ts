@@ -1,4 +1,3 @@
-// Atoms
 export { Button, buttonVariants, type ButtonProps } from './atoms/button'
 export { Input, type InputProps } from './atoms/input'
 export { Label } from './atoms/label'
@@ -8,7 +7,6 @@ export { Rating } from './atoms/rating'
 export { Logo } from './atoms/logo'
 export { Separator } from './atoms/separator'
 
-// Molecules
 export {
   Card,
   CardHeader,
@@ -23,7 +21,6 @@ export { QuantityStepper } from './molecules/quantity-stepper'
 export { EmptyState } from './molecules/empty-state'
 export { Price } from './molecules/price'
 
-// Organisms
 export {
   Dialog,
   DialogTrigger,

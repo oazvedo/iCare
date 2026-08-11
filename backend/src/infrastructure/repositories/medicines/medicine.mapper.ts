@@ -66,11 +66,24 @@ export function toDomainMedicine(row: PrismaMedicine): Medicine {
     reviewCount: row.reviewCount,
     soldCount: row.soldCount,
     imageUrl: row.imageUrl ?? undefined,
+    pharmacyId: row.pharmacyId,
   }
 }
 
 export function toPrismaCategory(category: MedicineCategory): PrismaCategory {
   return CATEGORY_TO_PRISMA[category]
+}
+
+const FORM_TO_PRISMA = invert(FORM_TO_DOMAIN)
+
+export function toPrismaForm(form: MedicineForm): PrismaForm {
+  return FORM_TO_PRISMA[form]
+}
+
+const STRIPE_TO_PRISMA = invert(STRIPE_TO_DOMAIN)
+
+export function toPrismaStripe(stripe: MedicineStripe): PrismaStripe {
+  return STRIPE_TO_PRISMA[stripe]
 }
 
 function invert<K extends string, V extends string>(map: Record<K, V>): Record<V, K> {

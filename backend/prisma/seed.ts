@@ -11,6 +11,39 @@ const TEST_USER = {
   password: 'icare123',
 }
 
+const PHARMACIES = [
+  {
+    id: 'pharm-001',
+    name: 'Farmácia Popular',
+    cnpj: '11.222.333/0001-81',
+    email: 'popular@farmacia.com',
+    phone: '(11) 98765-4321',
+    status: 'APROVADA',
+    zipCode: '01310-100',
+    street: 'Avenida Paulista',
+    number: '1000',
+    complement: 'Sala 101',
+    district: 'Bela Vista',
+    city: 'São Paulo',
+    state: 'SP',
+  },
+  {
+    id: 'pharm-002',
+    name: 'Drogaria Saúde',
+    cnpj: '22.333.444/0001-92',
+    email: 'saude@drogaria.com',
+    phone: '(11) 91234-5678',
+    status: 'APROVADA',
+    zipCode: '02110-010',
+    street: 'Avenida Brigadeiro Faria Lima',
+    number: '2000',
+    complement: null,
+    district: 'Jardins',
+    city: 'São Paulo',
+    state: 'SP',
+  },
+] as const
+
 /** Mesmo catálogo do fixture usado pelo frontend em modo mock, pra manter os dois em sincronia. */
 const MEDICINES = [
   {
@@ -31,6 +64,7 @@ const MEDICINES = [
     rating: 4.8,
     reviewCount: 1284,
     soldCount: 2300,
+    pharmacyId: 'pharm-001',
   },
   {
     id: 'med-002',
@@ -49,6 +83,7 @@ const MEDICINES = [
     rating: 4.7,
     reviewCount: 903,
     soldCount: 1450,
+    pharmacyId: 'pharm-002',
   },
   {
     id: 'med-003',
@@ -67,6 +102,7 @@ const MEDICINES = [
     rating: 4.6,
     reviewCount: 214,
     soldCount: 380,
+    pharmacyId: 'pharm-001',
   },
   {
     id: 'med-004',
@@ -86,6 +122,7 @@ const MEDICINES = [
     rating: 4.9,
     reviewCount: 2107,
     soldCount: 3100,
+    pharmacyId: 'pharm-002',
   },
   {
     id: 'med-005',
@@ -104,6 +141,7 @@ const MEDICINES = [
     rating: 4.5,
     reviewCount: 561,
     soldCount: 720,
+    pharmacyId: 'pharm-001',
   },
   {
     id: 'med-006',
@@ -122,6 +160,7 @@ const MEDICINES = [
     rating: 4.9,
     reviewCount: 3402,
     soldCount: 5600,
+    pharmacyId: 'pharm-002',
   },
   {
     id: 'med-007',
@@ -141,6 +180,7 @@ const MEDICINES = [
     rating: 4.8,
     reviewCount: 887,
     soldCount: 1200,
+    pharmacyId: 'pharm-001',
   },
   {
     id: 'med-008',
@@ -159,6 +199,7 @@ const MEDICINES = [
     rating: 4.4,
     reviewCount: 96,
     soldCount: 140,
+    pharmacyId: 'pharm-002',
   },
   {
     id: 'med-009',
@@ -177,6 +218,7 @@ const MEDICINES = [
     rating: 4.7,
     reviewCount: 1530,
     soldCount: 2050,
+    pharmacyId: 'pharm-001',
   },
   {
     id: 'med-010',
@@ -195,6 +237,7 @@ const MEDICINES = [
     rating: 4.6,
     reviewCount: 742,
     soldCount: 980,
+    pharmacyId: 'pharm-002',
   },
 ] as const
 
@@ -210,6 +253,14 @@ async function main() {
       passwordHash,
     },
   })
+
+  for (const pharmacy of PHARMACIES) {
+    await prisma.pharmacy.upsert({
+      where: { id: pharmacy.id },
+      update: pharmacy,
+      create: pharmacy,
+    })
+  }
 
   for (const medicine of MEDICINES) {
     await prisma.medicine.upsert({

@@ -1,18 +1,23 @@
 import { Injectable } from '@nestjs/common'
 import type { Prisma } from '@prisma/client'
+import { randomUUID } from 'crypto'
 
 import { PrismaService } from '../../../shared/prisma/prisma.service'
 
 import type { Medicine, MedicineFilters } from '../../../domain/entities/medicines/medicine'
 import type { MedicineRepository } from '../../../domain/interfaces/medicines/medicine-repository.interface'
-import { toDomainMedicine, toPrismaCategory } from './medicine.mapper'
+import { toDomainMedicine, toPrismaCategory, toPrismaForm, toPrismaStripe } from './medicine.mapper'
+import type { CreateMedicineDto } from '../../../application/dtos/medicine/create-medicine-dto'
+import { UpdateMedicineDto } from '../../../application/dtos/medicine/update-medicine-dto'
 
 @Injectable()
 export class PrismaMedicineRepository implements MedicineRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findMany(filters: MedicineFilters): Promise<Medicine[]> {
-    const where: Prisma.MedicineWhereInput = {}
+    const where: Prisma.MedicineWhereInput = {
+      pharmacy: { status: 'APROVADA' },
+    }
 
     if (filters.category) {
       where.category = toPrismaCategory(filters.category)
@@ -70,5 +75,59 @@ export class PrismaMedicineRepository implements MedicineRepository {
         }),
       ),
     )
+  }
+
+  async create(dto: CreateMedicineDto): Promise<Medicine> {
+    const row = await this.prisma.medicine.create({
+      data: {
+        id: randomUUID(),
+        name: dto.name,
+        substance: dto.substance,
+        brand: dto.brand,
+        presentation: dto.presentation,
+        dosage: dto.dosage,
+        form: toPrismaForm(dto.form),
+        unitCount: dto.unitCount,
+        category: toPrismaCategory(dto.category),
+        priceCents: dto.priceCents,
+        compareAtPriceCents: dto.compareAtPriceCents,
+        requiresPrescription: dto.requiresPrescription,
+        stripe: toPrismaStripe(dto.stripe),
+        stock: dto.stock,
+        rating: dto.rating,
+        reviewCount: dto.reviewCount,
+        soldCount: dto.soldCount,
+        imageUrl: dto.imageUrl,
+        pharmacyId: dto.pharmacyId,
+      },
+    })
+    return toDomainMedicine(row)
+  }
+
+  async update(id: string, dto: UpdateMedicineDto): Promise<Medicine> {
+    const row = await this.prisma.medicine.update({
+      where: { id },
+      data: {
+        name: dto.name,
+        substance: dto.substance,
+        brand: dto.brand,
+        presentation: dto.presentation,
+        dosage: dto.dosage,
+        form: dto.form ? toPrismaForm(dto.form) : undefined,
+        unitCount: dto.unitCount,
+        category: dto.category ? toPrismaCategory(dto.category) : undefined,
+        priceCents: dto.priceCents,
+        compareAtPriceCents: dto.compareAtPriceCents,
+        requiresPrescription: dto.requiresPrescription,
+        stripe: dto.stripe ? toPrismaStripe(dto.stripe) : undefined,
+        stock: dto.stock,
+        rating: dto.rating,
+        reviewCount: dto.reviewCount,
+        soldCount: dto.soldCount,
+        imageUrl: dto.imageUrl,
+        pharmacyId: dto.pharmacyId,
+      },
+    })
+    return toDomainMedicine(row)
   }
 }

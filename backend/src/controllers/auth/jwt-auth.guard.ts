@@ -8,7 +8,6 @@ export interface AuthenticatedRequest extends Request {
   user?: { id: string; email: string }
 }
 
-/** Valida o Bearer token e anexa o usuário à requisição. */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(private readonly jwt: JwtService) {}

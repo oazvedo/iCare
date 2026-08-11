@@ -25,9 +25,6 @@ const buttonVariants = cva(
         icon: 'h-10 w-10',
       },
       block: {
-        // Botão de largura total pode quebrar linha: com `whitespace-nowrap`
-        // herdado da base, um rótulo longo estouraria o container em telas
-        // estreitas em vez de se adaptar.
         true: 'w-full whitespace-normal',
       },
     },
