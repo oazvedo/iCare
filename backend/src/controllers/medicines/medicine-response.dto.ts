@@ -82,4 +82,7 @@ export class MedicineResponseDto implements Medicine {
 
   @ApiPropertyOptional()
   imageUrl?: string
+
+  @ApiProperty()
+  pharmacyId!: string
 }

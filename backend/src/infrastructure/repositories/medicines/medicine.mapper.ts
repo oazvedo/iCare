@@ -66,6 +66,7 @@ export function toDomainMedicine(row: PrismaMedicine): Medicine {
     reviewCount: row.reviewCount,
     soldCount: row.soldCount,
     imageUrl: row.imageUrl ?? undefined,
+    pharmacyId: row.pharmacyId,
   }
 }
 

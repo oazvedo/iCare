@@ -15,7 +15,9 @@ export class PrismaMedicineRepository implements MedicineRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findMany(filters: MedicineFilters): Promise<Medicine[]> {
-    const where: Prisma.MedicineWhereInput = {}
+    const where: Prisma.MedicineWhereInput = {
+      pharmacy: { status: 'APROVADA' },
+    }
 
     if (filters.category) {
       where.category = toPrismaCategory(filters.category)
@@ -96,6 +98,7 @@ export class PrismaMedicineRepository implements MedicineRepository {
         reviewCount: dto.reviewCount,
         soldCount: dto.soldCount,
         imageUrl: dto.imageUrl,
+        pharmacyId: dto.pharmacyId,
       },
     })
     return toDomainMedicine(row)
@@ -122,6 +125,7 @@ export class PrismaMedicineRepository implements MedicineRepository {
         reviewCount: dto.reviewCount,
         soldCount: dto.soldCount,
         imageUrl: dto.imageUrl,
+        pharmacyId: dto.pharmacyId,
       },
     })
     return toDomainMedicine(row)

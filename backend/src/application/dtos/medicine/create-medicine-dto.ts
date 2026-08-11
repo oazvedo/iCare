@@ -18,4 +18,5 @@ export interface CreateMedicineDto {
   reviewCount: number
   soldCount: number
   imageUrl?: string
+  pharmacyId: string
 }

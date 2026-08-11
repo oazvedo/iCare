@@ -30,6 +30,7 @@ export interface Medicine {
   reviewCount: number
   soldCount: number
   imageUrl?: string
+  pharmacyId: string
 }
 
 export interface MedicineFilters {
