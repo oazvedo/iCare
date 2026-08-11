@@ -8,6 +8,7 @@ import type { Medicine, MedicineFilters } from '../../../domain/entities/medicin
 import type { MedicineRepository } from '../../../domain/interfaces/medicines/medicine-repository.interface'
 import { toDomainMedicine, toPrismaCategory, toPrismaForm, toPrismaStripe } from './medicine.mapper'
 import type { CreateMedicineDto } from '../../../application/dtos/medicine/create-medicine-dto'
+import { UpdateMedicineDto } from '../../../application/dtos/medicine/update-medicine-dto'
 
 @Injectable()
 export class PrismaMedicineRepository implements MedicineRepository {
@@ -90,6 +91,32 @@ export class PrismaMedicineRepository implements MedicineRepository {
         compareAtPriceCents: dto.compareAtPriceCents,
         requiresPrescription: dto.requiresPrescription,
         stripe: toPrismaStripe(dto.stripe),
+        stock: dto.stock,
+        rating: dto.rating,
+        reviewCount: dto.reviewCount,
+        soldCount: dto.soldCount,
+        imageUrl: dto.imageUrl,
+      },
+    })
+    return toDomainMedicine(row)
+  }
+
+  async update(id: string, dto: UpdateMedicineDto): Promise<Medicine> {
+    const row = await this.prisma.medicine.update({
+      where: { id },
+      data: {
+        name: dto.name,
+        substance: dto.substance,
+        brand: dto.brand,
+        presentation: dto.presentation,
+        dosage: dto.dosage,
+        form: dto.form ? toPrismaForm(dto.form) : undefined,
+        unitCount: dto.unitCount,
+        category: dto.category ? toPrismaCategory(dto.category) : undefined,
+        priceCents: dto.priceCents,
+        compareAtPriceCents: dto.compareAtPriceCents,
+        requiresPrescription: dto.requiresPrescription,
+        stripe: dto.stripe ? toPrismaStripe(dto.stripe) : undefined,
         stock: dto.stock,
         rating: dto.rating,
         reviewCount: dto.reviewCount,
