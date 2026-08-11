@@ -58,6 +58,12 @@ enum PharmacyStatus {
   REJEITADA
 }
 
+enum UserRole {
+  CLIENTE
+  FARMACEUTICO
+  ADMIN
+}
+
 model Pharmacy {
   id     String         @id @default(uuid())
   name   String
@@ -78,6 +84,7 @@ model Pharmacy {
   updatedAt DateTime @updatedAt
 
   medicines Medicine[]
+  staff     User[]
 
   @@index([status])
   @@map("pharmacies")
@@ -121,10 +128,15 @@ model User {
   email        String   @unique
   passwordHash String
   phone        String?
+  role         UserRole @default(CLIENTE)
   createdAt    DateTime @default(now())
+
+  pharmacyId String?
+  pharmacy   Pharmacy? @relation(fields: [pharmacyId], references: [id])
 
   orders Order[]
 
+  @@index([pharmacyId])
   @@map("users")
 }
 

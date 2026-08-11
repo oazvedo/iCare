@@ -27,9 +27,15 @@ export class LoginService implements ILoginService {
     const passwordMatches = await this.hasher.compare(password, user.passwordHash)
     if (!passwordMatches) throw new UnauthorizedError()
 
-    const accessToken = await this.tokens.signAccessToken({ sub: user.id, email: user.email })
-    const refreshToken = await this.tokens.signRefreshToken({ sub: user.id })
+    const publicUser = toPublicUser(user)
+    const accessToken = await this.tokens.signAccessToken({
+      sub: publicUser.id,
+      email: publicUser.email,
+      role: publicUser.role,
+      pharmacyId: publicUser.pharmacyId,
+    })
+    const refreshToken = await this.tokens.signRefreshToken({ sub: publicUser.id })
 
-    return { user: toPublicUser(user), accessToken, refreshToken }
+    return { user: publicUser, accessToken, refreshToken }
   }
 }

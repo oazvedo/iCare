@@ -24,7 +24,12 @@ export class RefreshService implements IRefreshService {
     const user = await this.users.findById(payload.sub)
     if (!user) throw new UnauthorizedError()
 
-    const accessToken = await this.tokens.signAccessToken({ sub: user.id, email: user.email })
+    const accessToken = await this.tokens.signAccessToken({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      pharmacyId: user.pharmacyId,
+    })
     const newRefreshToken = await this.tokens.signRefreshToken({ sub: user.id })
 
     return { user, accessToken, refreshToken: newRefreshToken }

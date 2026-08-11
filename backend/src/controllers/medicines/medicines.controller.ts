@@ -1,5 +1,10 @@
-import { Controller, Get, Post, Inject, Param, Query, Body, Put } from '@nestjs/common'
-import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
+import { Controller, Get, Post, Inject, Param, Query, Body, Put, UseGuards } from '@nestjs/common'
+import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
+import { JwtAuthGuard } from '../auth/jwt-auth.guard'
+import { RolesGuard } from '../auth/roles.guard'
+import { Roles } from '../auth/roles.decorator'
+import { CurrentUser } from '../auth/current-user.decorator'
+import type { User } from '../../domain/entities/auth/user'
 
 import {
   GET_MEDICINE_SERVICE,
@@ -49,16 +54,22 @@ export class MedicinesController {
   }
 
   @Post()
-  @ApiOperation({ summary: 'Cria um novo medicamento' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin', 'farmaceutico')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Cria um novo medicamento (admin/farmacêutico)' })
   @ApiCreatedResponse({ type: MedicineResponseDto })
-  create(@Body() dto: CreateMedicineDto): Promise<Medicine> {
-    return this.createMedicine.execute(dto)
+  create(@CurrentUser() actor: Pick<User, 'role' | 'pharmacyId'> & { id: string }, @Body() dto: CreateMedicineDto): Promise<Medicine> {
+    return this.createMedicine.execute(dto, actor)
   }
 
   @Put(':id')
-  @ApiOperation({ summary: 'Atualiza um medicamento existente' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin', 'farmaceutico')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Atualiza um medicamento existente (admin/farmacêutico)' })
   @ApiOkResponse({ type: MedicineResponseDto })
-  update(@Param('id') id: string, @Body() dto: UpdateMedicineDto): Promise<Medicine> {
-    return this.updateMedicine.execute(id, dto)
+  update(@CurrentUser() actor: Pick<User, 'role' | 'pharmacyId'> & { id: string }, @Param('id') id: string, @Body() dto: UpdateMedicineDto): Promise<Medicine> {
+    return this.updateMedicine.execute(id, dto, actor)
   }
 }

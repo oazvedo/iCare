@@ -244,16 +244,7 @@ const MEDICINES = [
 async function main() {
   const passwordHash = await bcrypt.hash(TEST_USER.password, SALT_ROUNDS)
 
-  await prisma.user.upsert({
-    where: { email: TEST_USER.email },
-    update: {},
-    create: {
-      name: TEST_USER.name,
-      email: TEST_USER.email,
-      passwordHash,
-    },
-  })
-
+  // Criar farmácias primeiro (necessário para FK dos usuários farmacêuticos)
   for (const pharmacy of PHARMACIES) {
     await prisma.pharmacy.upsert({
       where: { id: pharmacy.id },
@@ -262,6 +253,42 @@ async function main() {
     })
   }
 
+  // Criar usuários
+  await prisma.user.upsert({
+    where: { email: TEST_USER.email },
+    update: {},
+    create: {
+      name: TEST_USER.name,
+      email: TEST_USER.email,
+      passwordHash,
+      role: 'CLIENTE',
+    },
+  })
+
+  await prisma.user.upsert({
+    where: { email: 'admin@icare.com' },
+    update: {},
+    create: {
+      name: 'Admin',
+      email: 'admin@icare.com',
+      passwordHash: await bcrypt.hash('icare123', SALT_ROUNDS),
+      role: 'ADMIN',
+    },
+  })
+
+  await prisma.user.upsert({
+    where: { email: 'farmaceutico@icare.com' },
+    update: {},
+    create: {
+      name: 'Farmacêutico',
+      email: 'farmaceutico@icare.com',
+      passwordHash: await bcrypt.hash('icare123', SALT_ROUNDS),
+      role: 'FARMACEUTICO',
+      pharmacyId: 'pharm-001',
+    },
+  })
+
+  // Criar medicamentos
   for (const medicine of MEDICINES) {
     await prisma.medicine.upsert({
       where: { id: medicine.id },
@@ -270,7 +297,10 @@ async function main() {
     })
   }
 
-  console.log(`Seed concluído. Login de teste: ${TEST_USER.email} / ${TEST_USER.password}`)
+  console.log(`Seed concluído. Credenciais de teste:
+- Cliente: ${TEST_USER.email} / ${TEST_USER.password}
+- Admin: admin@icare.com / icare123
+- Farmacêutico: farmaceutico@icare.com / icare123 (Farmácia Popular)`)
 }
 
 main()

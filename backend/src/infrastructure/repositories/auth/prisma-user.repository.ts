@@ -4,6 +4,7 @@ import { PrismaService } from '../../../shared/prisma/prisma.service'
 
 import type { UserRepository } from '../../../domain/interfaces/auth/user-repository.interface'
 import type { User, UserWithCredentials } from '../../../domain/entities/auth/user'
+import { toDomainUser } from './user.mapper'
 
 @Injectable()
 export class PrismaUserRepository implements UserRepository {
@@ -14,10 +15,7 @@ export class PrismaUserRepository implements UserRepository {
     if (!row) return null
 
     return {
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      phone: row.phone ?? undefined,
+      ...toDomainUser(row),
       passwordHash: row.passwordHash,
     }
   }
@@ -26,12 +24,7 @@ export class PrismaUserRepository implements UserRepository {
     const row = await this.prisma.user.findUnique({ where: { id } })
     if (!row) return null
 
-    return {
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      phone: row.phone ?? undefined,
-    }
+    return toDomainUser(row)
   }
 
   async create(data: { name: string; email: string; passwordHash: string }): Promise<User> {
@@ -43,11 +36,6 @@ export class PrismaUserRepository implements UserRepository {
       },
     })
 
-    return {
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      phone: row.phone ?? undefined,
-    }
+    return toDomainUser(row)
   }
 }

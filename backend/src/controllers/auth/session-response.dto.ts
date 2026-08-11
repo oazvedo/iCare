@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 
-import type { Session, User } from '../../domain/entities/auth/user'
+import type { Session, User, UserRole } from '../../domain/entities/auth/user'
+
+const ROLE_VALUES: UserRole[] = ['cliente', 'farmaceutico', 'admin']
 
 export class UserResponseDto implements User {
   @ApiProperty()
@@ -14,6 +16,12 @@ export class UserResponseDto implements User {
 
   @ApiPropertyOptional()
   phone?: string
+
+  @ApiProperty({ enum: ROLE_VALUES })
+  role!: UserRole
+
+  @ApiPropertyOptional()
+  pharmacyId?: string
 }
 
 /** Espelha `Session` só para gerar o schema no Swagger — nunca instanciado. */

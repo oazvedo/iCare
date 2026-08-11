@@ -42,3 +42,10 @@ export class ConflictError extends DomainError {
     super(message, 'CONFLICT')
   }
 }
+
+/** Autenticado, mas sem permissão para o recurso — vira 403. */
+export class ForbiddenError extends DomainError {
+  constructor(message = 'Você não tem permissão para esta ação.') {
+    super(message, 'FORBIDDEN')
+  }
+}

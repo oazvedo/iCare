@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Inject, Param, Body, UseGuards } from '@nestjs/common'
-import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
+import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger'
 import {
   LIST_PHARMACIES_SERVICE,
   type ListPharmaciesService,
@@ -16,6 +16,8 @@ import type { Pharmacy } from '../../domain/entities/pharmacies/pharmacy'
 import type { CreatePharmacyDto } from '../../application/dtos/pharmacy/create-pharmacy-dto'
 import { PharmacyResponseDto } from './pharmacy-response.dto'
 import { JwtAuthGuard } from '../auth/jwt-auth.guard'
+import { RolesGuard } from '../auth/roles.guard'
+import { Roles } from '../auth/roles.decorator'
 
 @ApiTags('pharmacies')
 @Controller('pharmacies')
@@ -41,8 +43,10 @@ export class PharmaciesController {
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Cria uma nova farmácia' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Cria uma nova farmácia (admin)' })
   @ApiCreatedResponse({ type: PharmacyResponseDto })
   create(@Body() dto: CreatePharmacyDto): Promise<Pharmacy> {
     return this.createPharmacy.execute(dto)

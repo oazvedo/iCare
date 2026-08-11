@@ -2,10 +2,11 @@ import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/com
 import { JwtService } from '@nestjs/jwt'
 import type { Request } from 'express'
 
+import type { UserRole } from '../../domain/entities/auth/user'
 import { UnauthorizedError } from '../../shared/domain/domain-error'
 
 export interface AuthenticatedRequest extends Request {
-  user?: { id: string; email: string }
+  user?: { id: string; email: string; role: UserRole; pharmacyId?: string }
 }
 
 @Injectable()
@@ -21,8 +22,13 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     try {
-      const payload = await this.jwt.verifyAsync<{ sub: string; email: string }>(token)
-      request.user = { id: payload.sub, email: payload.email }
+      const payload = await this.jwt.verifyAsync<{
+        sub: string
+        email: string
+        role: UserRole
+        pharmacyId?: string
+      }>(token)
+      request.user = { id: payload.sub, email: payload.email, role: payload.role, pharmacyId: payload.pharmacyId }
       return true
     } catch {
       throw new UnauthorizedError('Token inválido ou expirado.')

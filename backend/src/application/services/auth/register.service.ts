@@ -33,7 +33,12 @@ export class RegisterService implements IRegisterService {
       passwordHash,
     })
 
-    const accessToken = await this.tokens.signAccessToken({ sub: user.id, email: user.email })
+    const accessToken = await this.tokens.signAccessToken({
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      pharmacyId: user.pharmacyId,
+    })
     const refreshToken = await this.tokens.signRefreshToken({ sub: user.id })
 
     return { user, accessToken, refreshToken }

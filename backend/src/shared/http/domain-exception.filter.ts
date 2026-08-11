@@ -11,6 +11,7 @@ import {
   BusinessRuleError,
   ConflictError,
   DomainError,
+  ForbiddenError,
   NotFoundError,
   UnauthorizedError,
 } from '../domain/domain-error'
@@ -41,6 +42,7 @@ export class DomainExceptionFilter implements ExceptionFilter<DomainError> {
   private statusFor(exception: DomainError): number {
     if (exception instanceof NotFoundError) return HttpStatus.NOT_FOUND
     if (exception instanceof UnauthorizedError) return HttpStatus.UNAUTHORIZED
+    if (exception instanceof ForbiddenError) return HttpStatus.FORBIDDEN
     if (exception instanceof ConflictError) return HttpStatus.CONFLICT
     if (exception instanceof BusinessRuleError) return HttpStatus.UNPROCESSABLE_ENTITY
     return HttpStatus.INTERNAL_SERVER_ERROR
