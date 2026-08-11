@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common'
+import { AuthModule } from './auth.module'
 import { PharmaciesController } from '../controllers/pharmacies/pharmacies.controller'
 import { ListPharmaciesService } from '../application/services/pharmacies/list-pharmacies.service'
 import { GetPharmacyService } from '../application/services/pharmacies/get-pharmacy.service'
@@ -10,6 +11,7 @@ import { PHARMACY_REPOSITORY } from '../domain/interfaces/pharmacies/pharmacy-re
 import { PrismaPharmacyRepository } from '../infrastructure/repositories/pharmacies/prisma-pharmacy.repository'
 
 @Module({
+  imports: [AuthModule],
   controllers: [PharmaciesController],
   providers: [
     { provide: LIST_PHARMACIES_SERVICE, useClass: ListPharmaciesService },
